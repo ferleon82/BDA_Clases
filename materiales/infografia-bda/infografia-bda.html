@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de Datos Avanzada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clara y motivadora, de aula; un póster que se proyecta e imprime.
+   IDEA: la materia como un esquema de base de datos: cada unidad es una tabla.
+   PICTURE: un cilindro de datos en tres capas (fundamentos, motor, más allá).
+   COLOUR and TYPE: blanco y negro más un campo de menta; Space Grotesk 700 + Inter.
+   LAYOUT: banda menta de portada, ruta en tres columnas de tablas, bandas finales. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0d0c);--ink:light-dark(#0b0d0c,#eef3f0);--mut:light-dark(#4a524e,#a8b3ad);
+--mint:#b8f5d0;--mintink:#0b0d0c;--line:light-dark(#0b0d0c,#eef3f0);--card:light-dark(#ffffff,#121614);--soft:light-dark(#f2f5f3,#161b19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* hero */
+.hero{background:var(--mint);color:var(--mintink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.kicker{font-weight:600;font-size:15px;margin:0 0 14px}
+.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.02em}
+.hero .sub{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,2.6vw,30px);font-weight:500;margin:18px 0 18px;line-height:1.2}
+.hero p.lead{font-size:17px;max-width:34em;margin:0}
+.engine{display:inline-flex;gap:10px;align-items:center;margin-top:22px;background:#0b0d0c;color:var(--mint);padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px}
+.fig{position:relative;aspect-ratio:1/1;max-width:520px;width:100%;justify-self:center}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* why */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.why div{border-top:3px solid var(--line);padding-top:14px}
+.why h3{font-size:24px;margin-bottom:8px}
+.why p{margin:0;color:var(--mut)}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:10px}
+.intro{color:var(--mut);margin:0 0 28px;max-width:46em}
+/* route */
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tier>h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.t1 .dot{background:var(--mint)}.t2 .dot{background:var(--ink)}.t3 .dot{background:transparent}
+.tbl{border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px;background:var(--card)}
+.tbl header{display:flex;gap:10px;align-items:baseline;padding:10px 14px;background:var(--ink);color:var(--bg)}
+.tbl header b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mint);flex:none}
+.tbl header span{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;line-height:1.2}
+.tbl ul{list-style:none;margin:0;padding:0}
+.tbl li{display:flex;gap:10px;padding:7px 14px;border-top:1px solid color-mix(in srgb,var(--line) 18%,transparent);font-size:15px;line-height:1.35}
+.tbl li:first-child{border-top:0}
+.tbl li i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mut);width:22px;flex:none;padding-top:2px}
+.tbl li.pk{font-weight:600}.tbl li.pk i{color:var(--ink)}
+/* sql */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.soft{background:var(--soft)}
+pre{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;margin:0;background:#0b0d0c;color:#e8efe9;border-radius:12px;padding:22px;font:14px/1.6 "JetBrains Mono",monospace;overflow-x:auto;border-left:10px solid var(--mint)}
+pre .k{color:var(--mint);font-weight:600}pre .c{color:#7f8c85}
+/* outcomes + tools */
+.outs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;counter-reset:o}
+.outs div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px}
+.outs b{display:block;font-family:"Space Grotesk",sans-serif;font-size:21px;margin-bottom:4px}
+.outs span{color:var(--mut);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.tools span{border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px}
+.tools span.main{background:var(--mint);color:var(--mintink);border-color:var(--mintink)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:8px}
+.how div{border-top:3px solid var(--line);padding-top:12px}
+.how h3{font-size:19px;margin-bottom:6px}.how p{margin:0;color:var(--mut);font-size:15px}
+.closing{background:var(--ink);color:var(--bg)}
+.closing .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end}
+.closing h2{color:var(--mint);margin:0;font-size:clamp(28px,3.4vw,42px);max-width:18em}
+.closing p{margin:0;font-size:15px;opacity:.8}
+@media(max-width:900px){.outs{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.outs{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}pre{font-size:12.5px;padding:16px}}
+@media print{.band{padding:28px 36px}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Presentación de la materia</p>
+      <h1>Base de Datos Avanzada</h1>
+      <p class="sub">Del diseño sólido al dato que escala</p>
+      <p class="lead">Ya sabes guardar y consultar datos. Ahora aprenderás a diseñarlos bien, hacerlos rápidos, mantenerlos seguros y llevarlos más allá del modelo relacional: NoSQL, sistemas distribuidos y análisis para la toma de decisiones.</p>
+      <span class="engine">Motor de referencia: PostgreSQL</span>
+    </div>
+    <div class="fig" aria-label="Cilindro de datos con las tres etapas de la materia">
+      <svg viewBox="0 0 520 520" role="img">
+        <defs>
+          <linearGradient id="side" x1="0" x2="1">
+            <stop offset="0" stop-color="#0b0d0c"/><stop offset=".55" stop-color="#2a302d"/><stop offset="1" stop-color="#0b0d0c"/>
+          </linearGradient>
+          <linearGradient id="sideL" x1="0" x2="1">
+            <stop offset="0" stop-color="#e9fff1"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#d4f7e1"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="200" cy="470" rx="170" ry="26" fill="#0b0d0c" opacity=".14"/>
+        <!-- tier 3 bottom: Más allá -->
+        <path d="M40 350v80a160 34 0 0 0 320 0v-80" fill="url(#sideL)" stroke="#0b0d0c" stroke-width="4"/>
+        <ellipse cx="200" cy="350" rx="160" ry="34" fill="#ffffff" stroke="#0b0d0c" stroke-width="4"/>
+        <!-- tier 2: Motor -->
+        <path d="M40 220v120a160 34 0 0 0 320 0v-120" fill="url(#side)" stroke="#0b0d0c" stroke-width="4"/>
+        <ellipse cx="200" cy="220" rx="160" ry="34" fill="#2a302d" stroke="#0b0d0c" stroke-width="4"/>
+        <!-- tier 1 top: Fundamentos -->
+        <path d="M40 100v110a160 34 0 0 0 320 0v-110" fill="#b8f5d0" stroke="#0b0d0c" stroke-width="4"/>
+        <path d="M60 120v80" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+        <ellipse cx="200" cy="100" rx="160" ry="34" fill="#dcfbe8" stroke="#0b0d0c" stroke-width="4"/>
+        <!-- rows of data on top -->
+        <g fill="#0b0d0c" opacity=".8">
+          <rect x="130" y="88" width="60" height="7" rx="3"/><rect x="200" y="88" width="70" height="7" rx="3"/>
+          <rect x="150" y="104" width="50" height="7" rx="3"/><rect x="210" y="104" width="40" height="7" rx="3"/>
+        </g>
+        <g font-family="Space Grotesk, Inter, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="200" y="168" font-size="24" fill="#0b0d0c">Diseñar y programar</text>
+          <text x="200" y="194" font-size="15" font-weight="500" fill="#0b0d0c">Unidades 1 a 3</text>
+          <text x="200" y="292" font-size="24" fill="#b8f5d0">El motor por dentro</text>
+          <text x="200" y="318" font-size="15" font-weight="500" fill="#e8efe9">Unidades 4 a 6</text>
+          <text x="200" y="412" font-size="24" fill="#0b0d0c">Más allá de SQL</text>
+          <text x="200" y="438" font-size="15" font-weight="500" fill="#0b0d0c">Unidades 7 a 9</text>
+        </g>
+        <!-- query arrow -->
+        <g stroke="#0b0d0c" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M470 40v400"/><path d="M455 425l15 18 15-18"/>
+        </g>
+        <text x="458" y="240" transform="rotate(-90 458 240)" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="15" fill="#0b0d0c">cada capa se apoya en la anterior</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap why">
+    <div><h3>Rendimiento</h3><p>Una consulta mal escrita puede tardar minutos; con el índice y el plan correctos, milisegundos. Aprenderás a medirlo y a corregirlo.</p></div>
+    <div><h3>Integridad</h3><p>Cuando muchos usuarios escriben a la vez, los datos no pueden contradecirse. Transacciones, bloqueos y reglas lo garantizan.</p></div>
+    <div><h3>Escala</h3><p>Hoy los sistemas combinan bases relacionales, NoSQL y almacenes analíticos. Sabrás cuándo usar cada uno y por qué.</p></div>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="wrap">
+    <h2>La ruta: nueve unidades, tres etapas</h2>
+    <p class="intro">Cada unidad se presenta como una tabla de nuestro esquema. La primera fila, marcada con PK, es la idea clave; el resto son los temas que la acompañan.</p>
+    <div class="route" id="route"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Así consultarás al terminar</h2>
+      <p class="intro" style="margin-bottom:0">Expresiones de tabla, funciones de ventana y lectura del plan de ejecución: herramientas del día a día de un profesional de datos. El ejemplo calcula el ranking de ventas por ciudad y luego revisa cómo lo resuelve el motor.</p>
+    </div>
+<pre><span class="c">-- Top 3 de productos por ciudad</span>
+<span class="k">WITH</span> ventas_ciudad <span class="k">AS</span> (
+  <span class="k">SELECT</span> c.ciudad, p.nombre,
+         <span class="k">SUM</span>(d.cantidad * d.precio) <span class="k">AS</span> total
+  <span class="k">FROM</span> detalle d
+  <span class="k">JOIN</span> pedido   o <span class="k">ON</span> o.id = d.pedido_id
+  <span class="k">JOIN</span> cliente  c <span class="k">ON</span> c.id = o.cliente_id
+  <span class="k">JOIN</span> producto p <span class="k">ON</span> p.id = d.producto_id
+  <span class="k">GROUP BY</span> c.ciudad, p.nombre
+)
+<span class="k">SELECT</span> * <span class="k">FROM</span> (
+  <span class="k">SELECT</span> *, <span class="k">RANK</span>() <span class="k">OVER</span> (
+           <span class="k">PARTITION BY</span> ciudad
+           <span class="k">ORDER BY</span> total <span class="k">DESC</span>) <span class="k">AS</span> puesto
+  <span class="k">FROM</span> ventas_ciudad
+) r <span class="k">WHERE</span> puesto &lt; 4;
+
+<span class="c">-- ¿Cómo lo ejecuta PostgreSQL?</span>
+<span class="k">EXPLAIN ANALYZE</span> ...</pre>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="wrap">
+    <h2>Al finalizar serás capaz de</h2>
+    <p class="intro">Resultados de aprendizaje de la materia.</p>
+    <div class="outs" id="outs"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Cómo trabajaremos</h2>
+    <div class="how" id="how"></div>
+    <h3 style="font-size:22px;margin:36px 0 6px">Herramientas</h3>
+    <div class="tools" id="tools"></div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <h2>Los datos son el activo más valioso de cualquier sistema. Aprendamos a cuidarlos.</h2>
+    <p>Base de Datos Avanzada · Presentación de la materia</p>
+  </div>
+</section>
+
+<script>
+{
+const units=[
+ [1,'Modelo relacional y SQL',['Repaso: álgebra relacional y SQL','JOIN, subconsultas y CTE','Funciones de ventana','Agregaciones avanzadas'],1],
+ [2,'Diseño y normalización',['Modelado entidad relación','1FN a FNBC, 4FN y 5FN','Dependencias funcionales','Desnormalización controlada'],1],
+ [3,'Programación en la base de datos',['Vistas y vistas materializadas','Funciones en PL/pgSQL','Procedimientos almacenados','Triggers y auditoría'],1],
+ [4,'Índices y optimización',['Planes de ejecución con EXPLAIN','B-tree, Hash, GIN y GiST','Índices compuestos y parciales','Reescritura de consultas'],2],
+ [5,'Transacciones y concurrencia',['Propiedades ACID','Niveles de aislamiento','Bloqueos, MVCC y deadlocks','Control de concurrencia'],2],
+ [6,'Seguridad y respaldo',['Roles, privilegios y RLS','Cifrado y buenas prácticas','Respaldos con pg_dump','Recuperación y replicación'],2],
+ [7,'Bases de datos NoSQL',['Documentos, clave valor, grafos','MongoDB y Redis','Teorema CAP','Cuándo elegir NoSQL'],3],
+ [8,'Bases de datos distribuidas',['Fragmentación y particionamiento','Replicación y consistencia','Consistencia eventual','Escalado horizontal'],3],
+ [9,'Data warehouse y BI',['OLTP frente a OLAP','Modelo estrella y copo de nieve','Procesos ETL','Tableros e indicadores'],3]];
+const tiers=[[1,'Diseñar y programar'],[2,'El motor por dentro'],[3,'Más allá de SQL']];
+document.getElementById('route').innerHTML=tiers.map(([t,name])=>`<div class="tier t${t}"><h3><span class="dot"></span>${name}</h3>`+
+ units.filter(u=>u[3]===t).map(([n,title,rows])=>`<article class="tbl"><header><b>U${n}</b><span>${title}</span></header><ul>`+
+  rows.map((r,i)=>`<li class="${i?'':'pk'}"><i>${i?'·':'PK'}</i>${r}</li>`).join('')+`</ul></article>`).join('')+`</div>`).join('');
+const outs=[['Diseñar','esquemas normalizados que reflejen reglas reales del negocio.'],['Optimizar','consultas leyendo planes de ejecución y creando índices adecuados.'],['Proteger','los datos con transacciones, permisos, respaldos y recuperación.'],['Programar','lógica en el servidor con funciones, procedimientos y triggers.'],['Elegir','entre modelos relacionales, NoSQL y analíticos según el problema.']];
+document.getElementById('outs').innerHTML=outs.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
+const how=[['Clases prácticas','Cada tema se explica y se prueba en vivo sobre una base de datos de ejemplo.'],['Laboratorios','Ejercicios guiados en PostgreSQL para fijar cada unidad.'],['Proyecto integrador','En equipo, diseñas e implementas la base de datos de un caso real, de principio a fin.'],['Evaluación continua','Laboratorios, avances del proyecto y evaluaciones por etapa.']];
+document.getElementById('how').innerHTML=how.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+const tools=[['PostgreSQL',1],['pgAdmin',0],['DBeaver',0],['MongoDB',0],['Redis',0],['Docker',0],['Git y GitHub',0]];
+document.getElementById('tools').innerHTML=tools.map(([t,m])=>`<span class="${m?'main':''}">${t}</span>`).join('');
+}
+</script>
+</body>
+</html>
