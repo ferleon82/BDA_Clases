@@ -1,0 +1,28 @@
+# Laboratorio SQL con MySQL 8 oficial y PHP 8.3 + Apache.
+# Uso: docker compose up -d   ->  abrir http://localhost:8080
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: labsql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-plabsql"]
+      interval: 5s
+      retries: 20
+    volumes:
+      - datos:/var/lib/mysql
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      LAB_DB_HOST: db
+      LAB_DB_USER: root
+      LAB_DB_PASS: labsql
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  datos:

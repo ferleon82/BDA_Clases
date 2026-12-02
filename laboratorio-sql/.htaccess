@@ -1,0 +1,4 @@
+# Solo index.html y api.php se usan desde el navegador.
+<FilesMatch "^(config|tareas)\.php$|\.sql$">
+    Require all denied
+</FilesMatch>

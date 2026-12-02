@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laboratorio CRUD SQL</title>
+<title>Laboratorio SQL MySQL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -58,7 +58,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .task{color:var(--ink);margin:10px 0 6px}
 .params{font-size:13px;color:var(--mute);margin:0 0 10px}
 .params code{color:var(--kw)}
-textarea{width:100%;min-height:150px;resize:vertical;font-size:14.5px;line-height:1.6;color:#e6edf7;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;tab-size:2;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+textarea{font-variant-ligatures:none;width:100%;min-height:150px;resize:vertical;font-size:14.5px;line-height:1.6;color:#e6edf7;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;tab-size:2;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .act{font:inherit;font-size:14.5px;font-weight:700;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--acc);color:var(--accink);box-shadow:0 6px 16px rgba(45,212,191,.25);transition:transform .12s,filter .15s}
 .act:hover{filter:brightness(1.08);transform:translateY(-1px)}
@@ -88,25 +88,27 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-heig
 pre{color:#e6edf7;background:var(--code) !important;border-radius:12px}
 footer{padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13.5px;max-width:1400px;margin:0 auto}
 .loading{padding:40px max(4vw,16px);color:var(--mute)}
+.setup{max-width:1400px;margin:0 auto 40px;padding:0 max(4vw,16px)}.setup .card{max-width:820px}.setup ol{padding-left:20px}.setup li{margin:6px 0}.setup code{color:var(--kw)}
 @media(prefers-reduced-motion:reduce){.bar i,.tb,.act{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <span class="badge">Base de Datos Avanzada · SQLite en tu navegador</span>
+    <span class="badge">Base de Datos Avanzada · MySQL 8 + PHP</span>
     <h1>Laboratorio SQL: programa los botones</h1>
-    <p>Cada botón del formulario está vacío. Elígelo, escribe el SQL que debe ejecutar usando los campos como parámetros, pruébalo y pulsa Comprobar. Va del CRUD a JOIN, GROUP BY, subconsultas, vistas, índices, triggers y transacciones. Base de datos <code>universidad</code> (SQLite en tu navegador, sin servidor).</p>
+    <p>Cada botón del formulario está vacío. Elígelo, escribe el SQL que debe ejecutar usando los campos como parámetros, pruébalo y pulsa Comprobar. Va del CRUD a JOIN, GROUP BY, subconsultas, vistas, índices, triggers, transacciones, procedimientos y funciones, sobre la base <code>universidad</code> en <span id="ver">MySQL</span>.</p>
   </div>
   <div class="prog"><span id="progTxt">0 de 0 botones</span><span class="bar"><i id="progBar"></i></span></div>
 </header>
-<div id="loading" class="loading">Cargando el motor SQL…</div>
+<div id="loading" class="loading">Conectando con el servidor MySQL…</div>
+<div id="setup" class="setup" hidden></div>
 <main id="app" hidden>
   <section class="card">
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="formHost"></div>
     <details>
-      <summary>Ver esquema de la base</summary>
+      <summary>Ver esquema de tu base</summary>
       <div class="schema" id="schema"></div>
     </details>
   </section>
@@ -114,103 +116,21 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13.5px;max-width
     <section class="card ed" id="editor"></section>
     <section class="card">
       <h2>Consola libre</h2>
-      <p class="params">Para explorar: <code>SELECT * FROM estudiantes;</code> Acepta varias sentencias.</p>
+      <p class="params">Para explorar: <code>SELECT * FROM estudiantes;</code> <code>SHOW TABLES;</code> <code>CALL …</code> Acepta varias sentencias.</p>
       <textarea id="con" spellcheck="false" style="min-height:90px">SELECT * FROM carreras;</textarea>
-      <div class="row"><button class="act ghost" id="conRun">Ejecutar consola</button><button class="act ghost" id="reset">Reiniciar base de datos</button></div>
+      <div class="row"><button class="act ghost" id="conRun">Ejecutar consola</button><button class="act ghost" id="reset">Reiniciar mi base</button></div>
       <div class="msg" id="conMsg"></div>
       <div class="out" id="conOut"></div>
     </section>
   </div>
 </main>
 <footer>
-  Prototipo para la materia Base de Datos Avanzada. Procedimientos almacenados y funciones no existen en SQLite: se practican en la fase 2 con MySQL (ver la pestaña Procedimientos). Diferencias con MySQL: aquí AUTO_INCREMENT es <code>INTEGER PRIMARY KEY AUTOINCREMENT</code>, ENUM es un CHECK y BOOLEAN es 0/1. Para el docente: los ejercicios están en el arreglo <code>TAREAS</code> del código; agrega los tuyos con su solución y casos de prueba. Tu progreso se guarda en este navegador.
+  Laboratorio de la materia Base de Datos Avanzada. Cada alumno trabaja en su propia copia de la base en MySQL; las soluciones y la corrección viven en el servidor (<code>tareas.php</code>), así que no se ven desde el navegador. No hace falta DELIMITER para triggers, procedimientos y funciones, aunque se acepta. Ctrl + Enter ejecuta. Tu progreso se guarda en este navegador.
 </footer>
 
-<script src="sql-wasm.js"></script>
 <script>
 {
-const SEED = `
-PRAGMA foreign_keys = ON;
-CREATE TABLE carreras (
-  id_carrera INTEGER PRIMARY KEY AUTOINCREMENT,
-  codigo     TEXT NOT NULL UNIQUE CHECK (length(codigo) = 4),
-  nombre     TEXT NOT NULL,
-  modalidad  TEXT NOT NULL DEFAULT 'Presencial' CHECK (modalidad IN ('Presencial','Semipresencial','En línea')),
-  duracion   INTEGER NOT NULL CHECK (duracion BETWEEN 1 AND 10),
-  activa     INTEGER NOT NULL DEFAULT 1
-);
-CREATE TABLE docentes (
-  id_docente INTEGER PRIMARY KEY AUTOINCREMENT,
-  cedula     TEXT NOT NULL UNIQUE,
-  nombres    TEXT NOT NULL,
-  apellidos  TEXT NOT NULL,
-  email      TEXT NOT NULL UNIQUE,
-  titulo     TEXT,
-  sueldo     REAL CHECK (sueldo > 0)
-);
-CREATE TABLE estudiantes (
-  id_estudiante INTEGER PRIMARY KEY AUTOINCREMENT,
-  cedula     TEXT NOT NULL UNIQUE,
-  nombres    TEXT NOT NULL,
-  apellidos  TEXT NOT NULL,
-  email      TEXT UNIQUE,
-  fecha_nac  TEXT,
-  genero     TEXT CHECK (genero IN ('F','M','Otro')),
-  ciudad     TEXT NOT NULL DEFAULT 'Loja',
-  id_carrera INTEGER REFERENCES carreras (id_carrera) ON DELETE SET NULL ON UPDATE CASCADE
-);
-CREATE TABLE cursos (
-  id_curso   INTEGER PRIMARY KEY AUTOINCREMENT,
-  codigo     TEXT NOT NULL UNIQUE,
-  nombre     TEXT NOT NULL,
-  creditos   INTEGER NOT NULL CHECK (creditos BETWEEN 1 AND 6),
-  id_docente INTEGER REFERENCES docentes (id_docente) ON DELETE RESTRICT
-);
-CREATE TABLE matriculas (
-  id_matricula  INTEGER PRIMARY KEY AUTOINCREMENT,
-  id_estudiante INTEGER NOT NULL REFERENCES estudiantes (id_estudiante) ON DELETE CASCADE,
-  id_curso      INTEGER NOT NULL REFERENCES cursos (id_curso) ON DELETE RESTRICT,
-  periodo       TEXT NOT NULL,
-  fecha         TEXT NOT NULL DEFAULT (date('now')),
-  nota          REAL CHECK (nota BETWEEN 0 AND 10),
-  UNIQUE (id_estudiante, id_curso, periodo)
-);
-CREATE TABLE auditoria_notas (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  id_matricula  INTEGER,
-  nota_anterior REAL,
-  nota_nueva    REAL,
-  fecha         TEXT DEFAULT CURRENT_TIMESTAMP
-);
-INSERT INTO carreras (codigo, nombre, modalidad, duracion, activa) VALUES
- ('TSDS','Desarrollo de Software','Presencial',5,1),
- ('TRED','Redes y Telecomunicaciones','Presencial',5,1),
- ('TCON','Contabilidad','Semipresencial',5,1),
- ('TDIS','Diseño Gráfico','En línea',4,0);
-INSERT INTO docentes (cedula, nombres, apellidos, email, titulo, sueldo) VALUES
- ('1100000001','María','Torres','mtorres@instituto.edu.ec','Mgs. Ingeniería de Software',1850),
- ('1100000002','Carlos','Jaramillo','cjaramillo@instituto.edu.ec','Ing. Sistemas',1500),
- ('1100000003','Ana','Ochoa','aochoa@instituto.edu.ec','Mgs. Ciencia de Datos',1850),
- ('1100000004','Pedro','Castillo','pcastillo@instituto.edu.ec','Ing. Redes',1500);
-INSERT INTO estudiantes (cedula, nombres, apellidos, email, fecha_nac, genero, ciudad, id_carrera) VALUES
- ('1101111111','Luis','Pérez','lperez@mail.com','2003-04-12','M','Loja',1),
- ('1102222222','Andrea','González','agonzalez@mail.com','2004-07-30','F','Loja',1),
- ('1103333333','Jorge','Ramírez','jramirez@mail.com','2002-11-05','M','Zamora',1),
- ('1104444444','Valeria','Castro','vcastro@mail.com','2005-01-20','F','Catamarca',2),
- ('1105555555','Diego','Armijos',NULL,'2003-09-15','M','Loja',2),
- ('1106666666','Camila','Herrera','cherrera@mail.com','2004-03-08','F','Cuenca',3),
- ('1107777777','Mateo','Sarango',NULL,'2001-12-25',NULL,'Loja',NULL);
-INSERT INTO cursos (codigo, nombre, creditos, id_docente) VALUES
- ('BD101','Base de Datos',4,1),('BD201','Base de Datos Avanzada',5,1),
- ('PR101','Programación I',5,2),('RD101','Fundamentos de Redes',4,4),('ES101','Estadística',3,3);
-INSERT INTO matriculas (id_estudiante, id_curso, periodo, nota) VALUES
- (1,1,'2026-1',8.50),(1,3,'2026-1',9.00),(1,2,'2026-2',NULL),
- (2,1,'2026-1',9.50),(2,3,'2026-1',7.25),(2,2,'2026-2',NULL),
- (3,1,'2026-1',6.00),(3,2,'2026-2',NULL),
- (4,4,'2026-1',8.00),(4,5,'2026-1',7.00),
- (5,4,'2026-1',6.75),(6,5,'2026-1',8.80);`;
-
-/* Formularios preestablecidos */
+/* Formularios preestablecidos: los campos son los parámetros que usa el SQL del alumno (:nombre). */
 const FORMS = [
  {id:'carreras', name:'Carreras', note:'Formulario de mantenimiento de carreras.', fields:[
    {k:'codigo', l:'Código (4 letras)', v:'TENF'},
@@ -229,291 +149,55 @@ const FORMS = [
    {k:'curso', l:'Código de curso', v:'BD101', opts:'cursos'},
    {k:'periodo', l:'Periodo', v:'2026-1'},
    {k:'nota', l:'Nota (0 a 10)', v:'8.5', type:'number'}]},
- {id:'seguridad', name:'Reto: inyección SQL', note:'Acceso de docentes. Prueba primero el botón inseguro con la cédula  \' OR \'1\'=\'1\' --  y mira qué devuelve.', fields:[
-   {k:'cedula', l:'Cédula', v:"' OR '1'='1' --"},
+ {id:'seguridad', name:'Reto: inyección SQL', note:"Acceso de docentes. Prueba primero el botón inseguro con la cédula  ' OR '1'='1' #  (en MySQL, # comenta el resto de la línea) y mira qué devuelve.", fields:[
+   {k:'cedula', l:'Cédula', v:"' OR '1'='1' #"},
    {k:'email', l:'Email', v:'nadie@x.com'}]},
- {id:'reportes', name:'Reportes: JOIN y GROUP BY', note:'Reportes académicos. Nivel 3 y 4: LEFT JOIN, agregados, HAVING y subconsultas.', fields:[
+ {id:'reportes', name:'Reportes: JOIN y GROUP BY', note:'Reportes académicos: LEFT JOIN, agregados, HAVING y subconsultas.', fields:[
    {k:'periodo', l:'Periodo', v:'2026-1'},
    {k:'minimo', l:'Mínimo de matriculados', v:'2', type:'number'}]},
- {id:'vistas', name:'Vistas e índices', note:'Nivel 5. Aquí los botones crean objetos de la base (DDL). Para repetir, usa DROP VIEW / DROP INDEX en la consola o reinicia la base.', fields:[
+ {id:'vistas', name:'Vistas e índices', note:'Estos botones crean objetos de la base (DDL). Para repetir, usa DROP VIEW / DROP INDEX … ON … en la consola o reinicia tu base.', fields:[
    {k:'apellidos', l:'Apellidos a buscar', v:'Pérez'}]},
- {id:'triggers', name:'Triggers', note:'Nivel 5. Usa la tabla auditoria_notas. Para probar tu trigger, ejecútalo y luego haz un UPDATE o INSERT en la consola. En MySQL se escribe con DELIMITER y SIGNAL SQLSTATE; aquí con RAISE.', fields:[]},
- {id:'transacciones', name:'Transacciones', note:'Nivel 5. Varias sentencias que se ejecutan todo o nada. Usa BEGIN; … COMMIT; (en MySQL: START TRANSACTION).', fields:[
+ {id:'triggers', name:'Triggers', note:"Usa la tabla auditoria_notas. Después de crear el trigger, pruébalo con un UPDATE o INSERT en la consola. Cancelar una operación: SIGNAL SQLSTATE '45000'.", fields:[]},
+ {id:'transacciones', name:'Transacciones', note:'Varias sentencias que se ejecutan todo o nada: START TRANSACTION; … COMMIT; o ROLLBACK;', fields:[
    {k:'cedula', l:'Cédula del estudiante', v:'1101111111'},
    {k:'origen', l:'Curso actual', v:'BD201', opts:'cursos'},
    {k:'destino', l:'Curso nuevo', v:'ES101', opts:'cursos'},
    {k:'periodo', l:'Periodo', v:'2026-2'}]},
- {id:'fase2', name:'Procedimientos (fase 2)', note:'', fields:[], info:true}
+ {id:'procedimientos', name:'Procedimientos y funciones', note:'CREATE PROCEDURE y CREATE FUNCTION. Pruébalos en la consola con CALL o dentro de un SELECT. Si ya existen: DROP PROCEDURE / DROP FUNCTION.', fields:[
+   {k:'periodo', l:'Periodo', v:'2026-1'}]}
 ];
-
-/* Botones = ejercicios. kind: 'q' consulta (compara filas) | 'm' modificación (compara el estado con check) */
-const TAREAS = [
- {id:'c1', form:'carreras', btn:'Guardar', lvl:1, kind:'m',
-  task:'Inserta una carrera nueva con código, nombre, modalidad y duración del formulario.',
-  sol:'INSERT INTO carreras (codigo, nombre, modalidad, duracion) VALUES (:codigo, :nombre, :modalidad, :duracion)',
-  check:'SELECT codigo, nombre, modalidad, duracion, activa FROM carreras ORDER BY codigo',
-  cases:[{codigo:'TENF',nombre:'Enfermería',modalidad:'Presencial',duracion:6},{codigo:'TTUR',nombre:'Turismo',modalidad:'En línea',duracion:4}],
-  hints:['Empieza con INSERT INTO carreras (columnas) VALUES (...).','Los valores son los parámetros: :codigo, :nombre, :modalidad, :duracion.']},
- {id:'c2', form:'carreras', btn:'Buscar por código', lvl:1, kind:'q',
-  task:'Muestra todas las columnas de la carrera cuyo código está en el formulario.',
-  sol:'SELECT * FROM carreras WHERE codigo = :codigo',
-  cases:[{codigo:'TSDS'},{codigo:'TRED'},{codigo:'XXXX'}],
-  hints:['SELECT * FROM carreras WHERE …','Compara la columna codigo con :codigo, no con un texto fijo.']},
- {id:'c3', form:'carreras', btn:'Listar activas', lvl:1, kind:'q', ordered:true,
-  task:'Lista código y nombre de las carreras activas, ordenadas por nombre.',
-  sol:'SELECT codigo, nombre FROM carreras WHERE activa = 1 ORDER BY nombre',
-  cases:[{}], hints:['activa vale 1 o 0.','No olvides ORDER BY nombre.']},
- {id:'c4', form:'carreras', btn:'Desactivar', lvl:1, kind:'m',
-  task:'Marca como inactiva (activa = 0) la carrera del código indicado. No la borres.',
-  sol:'UPDATE carreras SET activa = 0 WHERE codigo = :codigo',
-  check:'SELECT codigo, activa FROM carreras ORDER BY codigo',
-  cases:[{codigo:'TCON'},{codigo:'TRED'}], hints:['UPDATE … SET … WHERE …','Sin WHERE desactivarías todas.']},
- {id:'e1', form:'estudiantes', btn:'Guardar', lvl:1, kind:'m',
-  task:'Registra al estudiante con cédula, nombres, apellidos, email, ciudad y carrera.',
-  sol:'INSERT INTO estudiantes (cedula, nombres, apellidos, email, ciudad, id_carrera) VALUES (:cedula, :nombres, :apellidos, :email, :ciudad, :id_carrera)',
-  check:'SELECT cedula, nombres, apellidos, email, ciudad, id_carrera FROM estudiantes ORDER BY cedula',
-  cases:[{cedula:'1109999999',nombres:'Ana',apellidos:'Ruiz',email:'aruiz@mail.com',ciudad:'Loja',id_carrera:2}],
-  hints:['Seis columnas, seis parámetros.','Prueba con una cédula que ya existe para ver el error UNIQUE.']},
- {id:'e2', form:'estudiantes', btn:'Buscar por cédula', lvl:1, kind:'q',
-  task:'Muestra todas las columnas del estudiante con la cédula indicada.',
-  sol:'SELECT * FROM estudiantes WHERE cedula = :cedula',
-  cases:[{cedula:'1101111111'},{cedula:'1104444444'}], hints:['Igual que buscar carrera, pero en estudiantes.']},
- {id:'e3', form:'estudiantes', btn:'Actualizar email', lvl:1, kind:'m',
-  task:'Cambia el email del estudiante de esa cédula por el del formulario.',
-  sol:'UPDATE estudiantes SET email = :email WHERE cedula = :cedula',
-  check:'SELECT cedula, email FROM estudiantes ORDER BY cedula',
-  cases:[{cedula:'1105555555',email:'darmijos@mail.com'},{cedula:'1101111111',email:'luis.p@mail.com'}],
-  hints:['SET email = :email','El WHERE usa la cédula.']},
- {id:'e4', form:'estudiantes', btn:'Eliminar', lvl:2, kind:'m',
-  task:'Elimina al estudiante de esa cédula. Observa qué pasa con sus matrículas (ON DELETE CASCADE).',
-  sol:'DELETE FROM estudiantes WHERE cedula = :cedula',
-  check:'SELECT (SELECT group_concat(cedula) FROM estudiantes), (SELECT COUNT(*) FROM matriculas)',
-  cases:[{cedula:'1101111111'},{cedula:'1107777777'}], hints:['DELETE FROM … WHERE …','Antes y después, cuenta las filas de matriculas en la consola.']},
- {id:'e5', form:'estudiantes', btn:'Listar por carrera', lvl:3, kind:'q',
-  task:'Muestra cédula, apellidos y nombre de la carrera de los estudiantes cuya carrera es la seleccionada (INNER JOIN).',
-  sol:'SELECT e.cedula, e.apellidos, c.nombre FROM estudiantes e JOIN carreras c ON c.id_carrera = e.id_carrera WHERE e.id_carrera = :id_carrera',
-  cases:[{id_carrera:1},{id_carrera:2},{id_carrera:4}], hints:['FROM estudiantes e JOIN carreras c ON …','Tres columnas exactas, en ese orden.']},
- {id:'m1', form:'matriculas', btn:'Matricular', lvl:3, kind:'m',
-  task:'Matricula al estudiante (por cédula) en el curso (por código) para el periodo indicado. Pista: INSERT … SELECT.',
-  sol:'INSERT INTO matriculas (id_estudiante, id_curso, periodo) SELECT e.id_estudiante, c.id_curso, :periodo FROM estudiantes e, cursos c WHERE e.cedula = :cedula AND c.codigo = :curso',
-  check:'SELECT id_estudiante, id_curso, periodo, nota FROM matriculas ORDER BY 1, 2, 3',
-  cases:[{cedula:'1107777777',curso:'BD101',periodo:'2026-2'},{cedula:'1106666666',curso:'BD201',periodo:'2026-2'}],
-  hints:['El formulario da cédula y código, pero la tabla pide id_estudiante e id_curso.','INSERT INTO matriculas (…) SELECT e.id_estudiante, c.id_curso, :periodo FROM estudiantes e, cursos c WHERE …']},
- {id:'m2', form:'matriculas', btn:'Registrar nota', lvl:3, kind:'m',
-  task:'Pon la nota del formulario en la matrícula de ese estudiante, curso y periodo.',
-  sol:'UPDATE matriculas SET nota = :nota WHERE periodo = :periodo AND id_estudiante = (SELECT id_estudiante FROM estudiantes WHERE cedula = :cedula) AND id_curso = (SELECT id_curso FROM cursos WHERE codigo = :curso)',
-  check:'SELECT id_estudiante, id_curso, periodo, nota FROM matriculas ORDER BY 1, 2, 3',
-  cases:[{cedula:'1101111111',curso:'BD201',periodo:'2026-2',nota:9.2},{cedula:'1103333333',curso:'BD201',periodo:'2026-2',nota:5.5}],
-  hints:['UPDATE matriculas SET nota = :nota WHERE …','Usa subconsultas para pasar de cédula a id_estudiante y de código a id_curso.']},
- {id:'m3', form:'matriculas', btn:'Promedio por curso', lvl:4, kind:'q',
-  task:'Para el periodo indicado, muestra código del curso y promedio de notas redondeado a 2 decimales (GROUP BY).',
-  sol:'SELECT c.codigo, ROUND(AVG(m.nota), 2) FROM matriculas m JOIN cursos c ON c.id_curso = m.id_curso WHERE m.periodo = :periodo GROUP BY c.codigo',
-  cases:[{periodo:'2026-1'}], hints:['AVG(m.nota) y ROUND(…, 2).','Agrupa por el curso.']},
- {id:'m4', form:'matriculas', btn:'Reprobados', lvl:4, kind:'q',
-  task:'Del periodo indicado, lista cédula, apellidos, código de curso y nota de quienes sacaron menos de 7.',
-  sol:'SELECT e.cedula, e.apellidos, c.codigo, m.nota FROM matriculas m JOIN estudiantes e ON e.id_estudiante = m.id_estudiante JOIN cursos c ON c.id_curso = m.id_curso WHERE m.periodo = :periodo AND m.nota < 7',
-  cases:[{periodo:'2026-1'},{periodo:'2026-2'}], hints:['Dos JOIN: estudiantes y cursos.','WHERE m.nota < 7']},
- {id:'s1', form:'seguridad', btn:'Ingresar (versión segura)', lvl:2, kind:'q',
-  task:'Devuelve nombres y apellidos del docente cuya cédula Y email coinciden. Debe resistir la inyección: usa parámetros.',
-  sol:'SELECT nombres, apellidos FROM docentes WHERE cedula = :cedula AND email = :email',
-  cases:[{cedula:'1100000001',email:'mtorres@instituto.edu.ec'},{cedula:"' OR '1'='1' --",email:'x'},{cedula:'1100000002',email:'otro@x.com'}],
-  hints:['WHERE cedula = :cedula AND email = :email','El parámetro se trata siempre como dato, nunca como código SQL.']},
- {id:'r1', form:'reportes', btn:'Todos con su carrera', lvl:3, kind:'q',
-  task:'Lista cédula, apellidos y nombre de la carrera de TODOS los estudiantes, incluidos los que no tienen carrera (LEFT JOIN).',
-  sol:'SELECT e.cedula, e.apellidos, c.nombre FROM estudiantes e LEFT JOIN carreras c ON c.id_carrera = e.id_carrera',
-  cases:[{}], hints:['Con INNER JOIN desaparece Mateo Sarango, que no tiene carrera.','FROM estudiantes e LEFT JOIN carreras c ON …']},
- {id:'r2', form:'reportes', btn:'Cursos concurridos', lvl:4, kind:'q',
-  task:'En el periodo indicado, muestra código del curso y número de matriculados, solo de los cursos con al menos :minimo matriculados (HAVING).',
-  sol:'SELECT c.codigo, COUNT(*) FROM matriculas m JOIN cursos c ON c.id_curso = m.id_curso WHERE m.periodo = :periodo GROUP BY c.codigo HAVING COUNT(*) >= :minimo',
-  cases:[{periodo:'2026-1',minimo:2},{periodo:'2026-1',minimo:3},{periodo:'2026-2',minimo:1}],
-  hints:['WHERE filtra filas antes de agrupar; HAVING filtra grupos después.','… GROUP BY c.codigo HAVING COUNT(*) >= :minimo']},
- {id:'r3', form:'reportes', btn:'Sobre el promedio', lvl:4, kind:'q',
-  task:'En el periodo indicado, lista cédula, apellidos y nota de las matrículas cuya nota supera el promedio de ese periodo (subconsulta).',
-  sol:'SELECT e.cedula, e.apellidos, m.nota FROM matriculas m JOIN estudiantes e ON e.id_estudiante = m.id_estudiante WHERE m.periodo = :periodo AND m.nota > (SELECT AVG(nota) FROM matriculas WHERE periodo = :periodo)',
-  cases:[{periodo:'2026-1'},{periodo:'2026-2'}], hints:['El promedio sale de una subconsulta: (SELECT AVG(nota) FROM matriculas WHERE …).','Puedes usar :periodo dos veces.']},
- {id:'r4', form:'reportes', btn:'Sin matrícula', lvl:4, kind:'q',
-  task:'Lista cédula y apellidos de los estudiantes que no tienen ninguna matrícula (NOT IN o NOT EXISTS).',
-  sol:'SELECT cedula, apellidos FROM estudiantes WHERE id_estudiante NOT IN (SELECT id_estudiante FROM matriculas)',
-  cases:[{}], hints:['WHERE id_estudiante NOT IN (SELECT …)','También vale NOT EXISTS o un LEFT JOIN con IS NULL.']},
- {id:'v1', form:'vistas', btn:'Crear vista v_notas', lvl:5, kind:'ddl',
-  task:'Crea la vista v_notas con cédula, apellidos, código del curso, periodo y nota (JOIN de tres tablas), en ese orden.',
-  sol:'CREATE VIEW v_notas AS SELECT e.cedula, e.apellidos, c.codigo, m.periodo, m.nota FROM matriculas m JOIN estudiantes e ON e.id_estudiante = m.id_estudiante JOIN cursos c ON c.id_curso = m.id_curso',
-  check:'SELECT * FROM v_notas ORDER BY 1, 3, 4', hints:['CREATE VIEW v_notas AS SELECT …','Si ya existe: DROP VIEW v_notas; en la consola.']},
- {id:'v2', form:'vistas', btn:'Promedio desde la vista', lvl:5, kind:'q', needs:/v_notas/i,
-  setup:'CREATE VIEW v_notas AS SELECT e.cedula, e.apellidos, c.codigo, m.periodo, m.nota FROM matriculas m JOIN estudiantes e ON e.id_estudiante = m.id_estudiante JOIN cursos c ON c.id_curso = m.id_curso',
-  task:'Usando SOLO la vista v_notas (sin JOIN), muestra apellidos y promedio de notas redondeado a 2 decimales de cada estudiante con notas.',
-  sol:'SELECT apellidos, ROUND(AVG(nota), 2) FROM v_notas WHERE nota IS NOT NULL GROUP BY cedula, apellidos',
-  cases:[{}], hints:['Una vista se consulta como una tabla: FROM v_notas.','AVG ignora los NULL, pero quien no tiene ninguna nota no debe aparecer.']},
- {id:'i1', form:'vistas', btn:'Crear índice', lvl:5, kind:'ddl',
-  task:'Crea un índice llamado idx_est_apellidos sobre la columna apellidos de estudiantes.',
-  sol:'CREATE INDEX idx_est_apellidos ON estudiantes (apellidos)',
-  check:"SELECT (SELECT tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'idx_est_apellidos'), (SELECT group_concat(name) FROM pragma_index_info('idx_est_apellidos'))",
-  hints:['CREATE INDEX nombre ON tabla (columna)']},
- {id:'i2', form:'vistas', btn:'Ver plan de búsqueda', lvl:5, kind:'plan', setup:'CREATE INDEX idx_est_apellidos ON estudiantes (apellidos)',
-  task:'Con EXPLAIN QUERY PLAN, muestra cómo busca la base un estudiante por :apellidos. Debe aparecer que usa el índice idx_est_apellidos (en MySQL: EXPLAIN).',
-  sol:'EXPLAIN QUERY PLAN SELECT * FROM estudiantes WHERE apellidos = :apellidos',
-  cases:[{apellidos:'Pérez'}], hints:['Antepón EXPLAIN QUERY PLAN a un SELECT normal.','El WHERE debe filtrar por apellidos para que el índice sirva. Primero crea el índice.']},
- {id:'t1', form:'triggers', btn:'Auditar cambios de nota', lvl:5, kind:'ddl',
-  task:'Crea trg_auditar_nota: DESPUÉS de actualizar una matrícula, si la nota cambió, inserta id_matricula, nota anterior y nota nueva en auditoria_notas.',
-  sol:'CREATE TRIGGER trg_auditar_nota AFTER UPDATE OF nota ON matriculas FOR EACH ROW WHEN OLD.nota IS NOT NEW.nota BEGIN INSERT INTO auditoria_notas (id_matricula, nota_anterior, nota_nueva) VALUES (OLD.id_matricula, OLD.nota, NEW.nota); END',
-  act:['UPDATE matriculas SET nota = 9 WHERE id_matricula = 1','UPDATE matriculas SET nota = 9 WHERE id_matricula = 1','UPDATE matriculas SET nota = 5 WHERE id_matricula = 3','UPDATE matriculas SET periodo = periodo WHERE id_matricula = 4'],
-  check:'SELECT id_matricula, nota_anterior, nota_nueva FROM auditoria_notas ORDER BY id',
-  hints:['CREATE TRIGGER … AFTER UPDATE ON matriculas FOR EACH ROW … BEGIN … END','Para registrar solo cambios reales: WHEN OLD.nota IS NOT NEW.nota (en MySQL: IF NOT (OLD.nota <=> NEW.nota)).']},
- {id:'t2', form:'triggers', btn:'Bloquear sin carrera', lvl:5, kind:'ddl',
-  task:'Crea trg_validar_matricula: ANTES de insertar una matrícula, si el estudiante no tiene carrera, cancela con RAISE(ABORT, \'Estudiante sin carrera\').',
-  sol:"CREATE TRIGGER trg_validar_matricula BEFORE INSERT ON matriculas FOR EACH ROW WHEN (SELECT id_carrera FROM estudiantes WHERE id_estudiante = NEW.id_estudiante) IS NULL BEGIN SELECT RAISE(ABORT, 'Estudiante sin carrera'); END",
-  act:["INSERT INTO matriculas (id_estudiante, id_curso, periodo) VALUES (7, 1, '2026-2')","INSERT INTO matriculas (id_estudiante, id_curso, periodo) VALUES (6, 1, '2026-2')"],
-  check:"SELECT id_estudiante, id_curso FROM matriculas WHERE periodo = '2026-2' ORDER BY 1, 2",
-  hints:['BEFORE INSERT ON matriculas … WHEN (SELECT id_carrera FROM estudiantes WHERE id_estudiante = NEW.id_estudiante) IS NULL','Dentro: SELECT RAISE(ABORT, \'mensaje\'); (en MySQL: SIGNAL SQLSTATE \'45000\').']},
- {id:'x1', form:'transacciones', btn:'Cambiar de curso', lvl:5, kind:'m', needs:/\bBEGIN\b[\s\S]*\bCOMMIT\b/i,
-  task:'En una sola transacción: retira al estudiante del curso actual en ese periodo y matricúlalo en el curso nuevo. BEGIN; DELETE …; INSERT …; COMMIT;',
-  sol:'BEGIN; DELETE FROM matriculas WHERE periodo = :periodo AND id_estudiante = (SELECT id_estudiante FROM estudiantes WHERE cedula = :cedula) AND id_curso = (SELECT id_curso FROM cursos WHERE codigo = :origen); INSERT INTO matriculas (id_estudiante, id_curso, periodo) SELECT e.id_estudiante, c.id_curso, :periodo FROM estudiantes e, cursos c WHERE e.cedula = :cedula AND c.codigo = :destino; COMMIT;',
-  check:'SELECT id_estudiante, id_curso, periodo FROM matriculas ORDER BY 1, 2, 3',
-  cases:[{cedula:'1101111111',origen:'BD201',destino:'ES101',periodo:'2026-2'},{cedula:'1103333333',origen:'BD201',destino:'PR101',periodo:'2026-2'}],
-  hints:['Escribe varias sentencias separadas por punto y coma, entre BEGIN; y COMMIT;','Reutiliza tus soluciones de Matricular y de Eliminar.']},
- {id:'x2', form:'transacciones', btn:'Deshacer con ROLLBACK', lvl:5, kind:'m', needs:/\bROLLBACK\b/i,
-  task:'Inicia una transacción, borra todas las matrículas del periodo indicado, cuenta cuántas quedan con SELECT COUNT(*) y deshaz todo con ROLLBACK. La base debe quedar intacta.',
-  sol:'BEGIN; DELETE FROM matriculas WHERE periodo = :periodo; SELECT COUNT(*) FROM matriculas; ROLLBACK;',
-  check:'SELECT COUNT(*) FROM matriculas', cases:[{periodo:'2026-2'}],
-  hints:['BEGIN; DELETE …; SELECT COUNT(*) …; ROLLBACK;','Ejecútalo con el formulario: verás el conteo dentro de la transacción y luego la tabla completa otra vez.']}
-];
-
-const FASE2 = `-- En MySQL 8 (fase 2). SQLite no tiene procedimientos ni funciones almacenadas.
-DELIMITER $$
-CREATE PROCEDURE sp_notas_estudiante(IN p_cedula CHAR(10))
-BEGIN
-  SELECT c.codigo, c.nombre, m.periodo, m.nota
-  FROM matriculas m
-  JOIN estudiantes e ON e.id_estudiante = m.id_estudiante
-  JOIN cursos c      ON c.id_curso = m.id_curso
-  WHERE e.cedula = p_cedula;
-END $$
-
-CREATE FUNCTION fn_estado(p_nota DECIMAL(4,2)) RETURNS VARCHAR(10)
-DETERMINISTIC
-BEGIN
-  RETURN IF(p_nota >= 7, 'Aprobado', 'Reprobado');
-END $$
-DELIMITER ;
-
--- Desde el botón PHP del alumno:
--- $st = $pdo->prepare('CALL sp_notas_estudiante(?)');
--- $st->execute([$_POST['cedula']]);`;
-
-const INSEGURO = "SELECT nombres, apellidos, sueldo FROM docentes WHERE cedula = '{cedula}' AND email = '{email}'";
+const TABLA = {carreras:'carreras',estudiantes:'estudiantes',matriculas:'matriculas',seguridad:'docentes',transacciones:'matriculas',triggers:'auditoria_notas'};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let SQL, db, curForm = 'carreras', curTask = null;
-const store = {get(k,d){try{return JSON.parse(localStorage.getItem('labsql:'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('labsql:'+k,JSON.stringify(v))}catch(e){}}};
+let TAREAS = [], OPTS = {carreras:[], cursos:[]}, curForm = 'carreras', curTask = null, busy = false;
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem('labmysql:'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('labmysql:'+k,JSON.stringify(v))}catch(e){}}};
 let drafts = store.get('drafts',{}), passed = store.get('passed',{}), tries = {};
 
-function fresh(){const d = new SQL.Database(); d.exec(SEED); return d;}
-
-function traducir(m){
-  const t = [[/UNIQUE constraint failed: (\S+)/,'Valor repetido en $1 (restricción UNIQUE; en MySQL es el error 1062).'],
-    [/FOREIGN KEY constraint failed/,'Violación de clave foránea: el registro padre no existe o tiene hijos (en MySQL, errores 1451/1452).'],
-    [/NOT NULL constraint failed: (\S+)/,'La columna $1 no admite NULL (NOT NULL).'],
-    [/CHECK constraint failed: (.+)/,'No se cumple la restricción CHECK: $1.'],
-    [/no such column: (\S+)/,'No existe la columna $1.'],[/no such table: (\S+)/,'No existe la tabla $1.'],
-    [/near "(.+)": syntax error/,'Error de sintaxis cerca de "$1".'],[/incomplete input/,'Sentencia incompleta.'],[/(view|index|trigger) (\S+) already exists/,'El objeto $2 ya existe ($1 already exists).'],
-    [/cannot start a transaction within a transaction/,'Ya hay una transacción abierta.']];
-  for (const [r,s] of t) if (r.test(m)) return m.replace(r,s);
-  return m;
+async function api(body){
+  const r = await fetch('api.php', {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(body)});
+  const txt = await r.text();
+  try { return JSON.parse(txt); } catch(e){ throw new Error('El servidor no respondió JSON. ¿Se está abriendo la página a través de PHP (http://localhost/…)?'); }
 }
 
-function bindVals(sql, vals){
-  const o = {};
-  for (const [k,v] of Object.entries(vals)) if (new RegExp(':'+k+'\\b').test(sql)) o[':'+k] = (v === '' || v == null) ? null : (typeof v === 'number' ? v : (/^-?\d+(\.\d+)?$/.test(v) && !/^0\d/.test(v) && v.length < 9 ? Number(v) : v));
-  return o;
-}
-
-function run(d, sql, vals){
-  sql = sql.trim();
-  if (!sql) throw new Error('El botón está vacío: escribe una sentencia SQL.');
-  const it = d.iterateStatements(sql);
-  let last = null, changed = 0, n = 0;
-  try{
-    for (const st of it){
-      n++;
-      st.bind(bindVals(st.getSQL(), vals));
-      const cols = st.getColumnNames(), rows = [];
-      while (st.step()) rows.push(st.get());
-      if (cols.length) last = {cols, rows}; else changed += d.getRowsModified();
-    }
-  } catch(e){
-    try { it.finalize(); } catch(_){}
-    try { d.exec('ROLLBACK'); e.message += ' (se hizo ROLLBACK de la transacción abierta)'; } catch(_){}
-    throw e;
-  }
-  if (!n) throw new Error('El botón está vacío: escribe una sentencia SQL.');
-  return last ? {cols:last.cols, rows:last.rows, changed:null} : {cols:[], rows:[], changed};
-}
-
-function q(d, sql){const r = d.exec(sql); return r.length ? {cols:r[0].columns, rows:r[0].values} : {cols:[],rows:[]};}
-
-function norm(rows, ordered){
-  const out = rows.map(r => JSON.stringify(r.map(v => typeof v === 'number' ? Math.round(v*100)/100 : v)));
-  return ordered ? out : out.sort();
-}
-
-function actAndCheck(d, t){
-  const out = (t.act||[]).map(a => { try { d.exec(a); return 'OK'; } catch(e){ return 'ERR'; } });
-  const r = q(d, t.check); r.rows = r.rows.concat([out]); return r;
-}
-
-function grade(t, sql){
-  if (t.needs && !t.needs.test(sql)) return {ok:false, why: t.id.startsWith('x') ? 'Debe ser una transacción: falta ' + (t.id === 'x2' ? 'ROLLBACK.' : 'BEGIN … COMMIT.') : 'La consigna pide usar la vista v_notas.'};
-  if (t.kind === 'plan'){
-    const d = fresh();
-    try { d.exec(t.setup); const r = run(d, sql, t.cases[0]); const txt = JSON.stringify(r.rows);
-      if (!/EXPLAIN/i.test(sql)) return {ok:false, why:'Falta EXPLAIN QUERY PLAN al inicio.'};
-      return /idx_est_apellidos/.test(txt) ? {ok:true} : {ok:false, why:'El plan no usa el índice idx_est_apellidos: '+txt}; }
-    catch(e){ return {ok:false, why: traducir(e.message)}; } finally { d.close(); }
-  }
-  for (const c of (t.cases || [{}])){
-    let a, b;
-    const da = fresh(), dbb = fresh();
-    if (t.setup){ da.exec(t.setup); dbb.exec(t.setup); }
-    try{
-      try { a = run(da, sql, c); } catch(e){ return {ok:false, why:'Con los datos de prueba '+JSON.stringify(c)+' tu sentencia falló: '+traducir(e.message)}; }
-      b = run(dbb, t.sol, c);
-      if (t.kind === 'm' || t.kind === 'ddl'){ a = actAndCheck(da, t); b = actAndCheck(dbb, t); }
-      else if (a.cols.length !== b.cols.length) return {ok:false, why:'Devuelve '+a.cols.length+' columnas y se esperaban '+b.cols.length+'. Revisa la consigna.'};
-      const na = norm(a.rows, t.ordered), nb = norm(b.rows, t.ordered);
-      if (JSON.stringify(na) !== JSON.stringify(nb)){
-        const msg = t.kind !== 'q' ? 'El estado de la tabla no quedó como se esperaba' : 'El resultado no coincide ('+a.rows.length+' filas, se esperaban '+b.rows.length+')';
-        return {ok:false, why: msg+' con los datos de prueba '+JSON.stringify(c)+'.'+(t.ordered?' El orden también cuenta.':'')};
-      }
-    } finally { da.close(); dbb.close(); }
-  }
-  return {ok:true};
-}
+function estado(d){ if (d.opts) OPTS = d.opts; if (d.schema) schema(d.schema); }
 
 function table(r){
-  if (!r.cols.length) return '';
+  if (!r || !r.cols || !r.cols.length) return '';
   if (!r.rows.length) return '<p class="params">Sin filas.</p>';
+  const num = v => typeof v === 'number' || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && v.length < 12);
   return '<div class="scroll"><table><thead><tr>'+r.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
-    r.rows.map(row=>'<tr>'+row.map(v=> v===null?'<td class="null">NULL</td>':'<td'+(typeof v==='number'?' class="n"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    r.rows.map(row=>'<tr>'+row.map(v=> v===null?'<td class="null">NULL</td>':'<td'+(num(v)?' class="n"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-
 function say(el, cls, html){el.className = 'msg show '+cls; el.innerHTML = html;}
-
-function opts(src){
-  if (src === 'carreras') return q(db,'SELECT id_carrera, codigo||\' · \'||nombre FROM carreras ORDER BY id_carrera').rows;
-  if (src === 'cursos') return q(db,'SELECT codigo, codigo||\' · \'||nombre FROM cursos ORDER BY codigo').rows;
-  return src.map(o=>[o,o]);
-}
-
+function opts(src){ return Array.isArray(src) ? src.map(o=>[o,o]) : (OPTS[src]||[]); }
 function formVals(){const o = {}; document.querySelectorAll('#f input,#f select').forEach(i => o[i.name] = i.value); return o;}
 
 function renderTabs(){
   $('#tabs').innerHTML = FORMS.map(f=>'<button role="tab" data-f="'+f.id+'" aria-selected="'+(f.id===curForm)+'">'+esc(f.name)+'</button>').join('');
 }
-
 function renderForm(){
   const f = FORMS.find(x=>x.id===curForm), keep = document.querySelector('#f') ? formVals() : {};
-  if (f.info){ $('#formHost').innerHTML = '<p class="task">Los procedimientos almacenados (CREATE PROCEDURE) y las funciones (CREATE FUNCTION) no existen en SQLite, así que no se pueden practicar en esta página. Se trabajan en la fase 2, con MySQL 8 en XAMPP y botones que llaman a PHP. Ejemplo basado en tu script de repaso:</p><pre class="scroll" style="padding:12px;margin:0;font-size:13.5px">'+esc(FASE2)+'</pre>'; return; }
   const ts = TAREAS.filter(t=>t.form===curForm);
   $('#formHost').innerHTML = '<form id="f" novalidate><p class="formnote">'+esc(f.note)+'</p>'+
     f.fields.map(x=>{
@@ -526,90 +210,110 @@ function renderForm(){
     (curForm==='seguridad'?'<button type="button" class="tb" data-insecure="1" style="border-color:var(--err)">Ingresar (versión insegura)<span class="lvl">Concatena texto</span></button>':'')+
     '</div></form>';
 }
-
 function renderEditor(){
   const t = curTask, ed = $('#editor');
   if (!t){ ed.innerHTML = '<h2>Elige un botón del formulario</h2><p class="task">Los botones con borde punteado aún no tienen código. Al elegir uno verás su consigna y un editor para programarlo.</p>'; return; }
   const f = FORMS.find(x=>x.id===t.form);
   ed.innerHTML = '<h2>'+esc(f.name)+' · '+esc(t.btn)+' <small>Nivel '+t.lvl+(passed[t.id]?' · aprobado':'')+'</small></h2>'+
-   '<p class="task">'+esc(t.task)+'</p><p class="params">'+(f.fields.length?'Parámetros disponibles: '+f.fields.map(x=>'<code>:'+x.k+'</code>').join(' '):'Este botón no usa parámetros del formulario. Puede llevar varias sentencias separadas por punto y coma.')+'</p>'+
+   '<p class="task">'+esc(t.task)+'</p><p class="params">'+(f.fields.length?'Parámetros disponibles: '+f.fields.map(x=>'<code>:'+x.k+'</code>').join(' '):'Este botón no usa parámetros del formulario.')+' Puede llevar varias sentencias separadas por punto y coma.</p>'+
    '<textarea id="sql" spellcheck="false" aria-label="SQL del botón" placeholder="Escribe aquí el SQL que ejecuta este botón">'+esc(drafts[t.id]||'')+'</textarea>'+
    '<div class="row"><button class="act" id="go">Ejecutar con el formulario</button><button class="act ghost" id="chk">Comprobar</button><button class="act ghost" id="hint">Pista</button></div>'+
    '<div class="msg" id="msg"></div><div class="out" id="out"></div>';
 }
-
 function progress(){
   const n = TAREAS.filter(t=>passed[t.id]).length;
   $('#progTxt').textContent = n+' de '+TAREAS.length+' botones programados';
-  $('#progBar').style.width = (100*n/TAREAS.length)+'%';
+  $('#progBar').style.width = (TAREAS.length ? 100*n/TAREAS.length : 0)+'%';
 }
-
-function schema(){
-  $('#schema').innerHTML = q(db,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").rows.map(([n])=>
-    '<div><b>'+esc(n)+'</b><br>'+q(db,"SELECT name FROM pragma_table_info('"+n+"')").rows.map(r=>esc(r[0])).join(', ')+'</div>').join('');
+function schema(s){
+  $('#schema').innerHTML = s.tablas.map(([n,c])=>'<div><b>'+esc(n)+'</b><br>'+esc(c)+'</div>').join('') +
+    (s.otros.length ? '<div><b>Rutinas y triggers</b><br>'+s.otros.map(esc).join('<br>')+'</div>' : '');
 }
+function wait(btn, on){ busy = on; if (btn){ btn.disabled = on; btn.style.opacity = on ? .6 : 1; } }
 
-function tablaDe(t){return {carreras:'carreras',estudiantes:'estudiantes',matriculas:'matriculas',seguridad:'docentes',transacciones:'matriculas',triggers:'auditoria_notas'}[t.form];}
-
-document.addEventListener('click', e=>{
+document.addEventListener('click', async e=>{
   const tab = e.target.closest('[data-f]');
   if (tab){ curForm = tab.dataset.f; curTask = null; renderTabs(); renderForm(); renderEditor(); return; }
   const tb = e.target.closest('[data-t]');
   if (tb){ curTask = TAREAS.find(t=>t.id===tb.dataset.t); renderForm(); renderEditor(); $('#sql').focus(); return; }
+  if (busy) return;
   if (e.target.closest('[data-insecure]')){
-    const v = formVals(), sql = INSEGURO.replace('{cedula}', v.cedula).replace('{email}', v.email);
-    curTask = null; renderForm();
-    const ed = $('#editor');
-    ed.innerHTML = '<h2>Versión insegura <small style="background:var(--err);color:#2a0d14">concatena el texto del formulario</small></h2><p class="task">Esta es la consulta que se arma pegando los campos dentro del SQL:</p><pre class="scroll" style="padding:10px;margin:0;white-space:pre-wrap">'+esc(sql)+'</pre><div class="msg" id="msg"></div><div class="out" id="out"></div>';
-    try{ const r = q(db, sql); say($('#msg'), r.rows.length>1?'err':'info', r.rows.length>1 ? 'Se filtraron '+r.rows.length+' docentes con sus sueldos sin conocer ninguna contraseña. El <code>--</code> comentó el resto de la condición. Ahora programa la versión segura.' : r.rows.length+' fila(s).'); $('#out').innerHTML = table(r); }
-    catch(err){ say($('#msg'),'err', esc(traducir(err.message))); }
+    const vals = formVals(); curTask = null; renderForm();
+    $('#editor').innerHTML = '<h2>Versión insegura <small style="background:var(--err);color:#2a0d14">concatena el texto del formulario</small></h2><p class="task">Esta es la consulta que arma un programa que pega los campos dentro del SQL:</p><pre class="scroll" id="isql" style="padding:12px;margin:0;white-space:pre-wrap"></pre><div class="msg" id="msg"></div><div class="out" id="out"></div>';
+    try{
+      const d = await api({action:'insecure', vals});
+      $('#isql').textContent = d.sql || '';
+      if (d.error) say($('#msg'),'err', esc(d.error));
+      else { say($('#msg'), d.rows.length>1?'err':'info', d.rows.length>1 ? 'Se filtraron '+d.rows.length+' docentes con sus sueldos sin conocer ningún dato real. El <code>#</code> comentó el resto de la condición. Ahora programa la versión segura.' : d.rows.length+' fila(s).'); $('#out').innerHTML = table(d); }
+    }catch(err){ say($('#msg'),'err', esc(err.message)); }
     return;
   }
   if (e.target.id === 'go' && curTask){
-    const sql = $('#sql').value, out = $('#out');
+    const out = $('#out'); wait(e.target, true);
     try{
-      const r = run(db, sql, formVals());
-      if (curTask.kind === 'ddl' && curTask.form !== 'triggers'){ say($('#msg'),'info','Sentencia ejecutada. Revisa el esquema o consulta el objeto en la consola.'); out.innerHTML=''; schema(); }
-      else if (r.changed !== null){ say($('#msg'),'info', (curTask.kind==='ddl'?'Trigger creado. Pruébalo con un UPDATE o INSERT en la consola. ':r.changed+' fila(s) afectada(s). ')+'Así está la tabla <code>'+tablaDe(curTask)+'</code>:'); out.innerHTML = table(q(db,'SELECT * FROM '+tablaDe(curTask))); renderForm(); schema(); }
-      else { say($('#msg'),'info', r.rows.length+' fila(s).'); out.innerHTML = table(r); }
-    }catch(err){ say($('#msg'),'err', esc(traducir(err.message)) + (/v_notas/.test(err.message)?' Primero programa y ejecuta el botón Crear vista v_notas.':'') + (/already exists/.test(err.message)?' Ya existe: bórralo con DROP en la consola o reinicia la base.':'')); out.innerHTML=''; }
+      const d = await api({action:'run', task:curTask.id, sql:$('#sql').value, vals:formVals()});
+      estado(d);
+      if (d.error){ say($('#msg'),'err', esc(d.error)); out.innerHTML=''; }
+      else if (d.cols && d.cols.length){ say($('#msg'),'info', d.rows.length+' fila(s).'); out.innerHTML = table(d); }
+      else if (d.tabla){ say($('#msg'),'info', (curTask.kind==='ddl' ? 'Objeto creado. ' : d.changed+' fila(s) afectada(s). ')+'Así está la tabla <code>'+esc(d.tabla)+'</code>:'); out.innerHTML = table(d.vista); renderForm(); }
+      else { say($('#msg'),'info','Sentencia ejecutada. '+(curTask.kind==='ddl'?'Revisa el esquema o pruébalo en la consola.':d.changed+' fila(s) afectada(s).')); out.innerHTML=''; }
+    }catch(err){ say($('#msg'),'err', esc(err.message)); }
+    wait(e.target, false);
   }
   if (e.target.id === 'chk' && curTask){
-    const t = curTask, r = grade(t, $('#sql').value);
-    tries[t.id] = (tries[t.id]||0) + 1;
-    if (r.ok){ passed[t.id] = true; store.set('passed', passed); say($('#msg'),'ok','Correcto. El botón pasó todas las pruebas, incluidas las ocultas.'); renderForm(); progress(); $('#editor h2 small').textContent = 'Nivel '+t.lvl+' · aprobado'; }
-    else say($('#msg'),'err', esc(r.why)+(tries[t.id]>=2?' Puedes pedir una pista.':''));
+    const t = curTask; wait(e.target, true); say($('#msg'),'info','Corrigiendo en una base limpia…');
+    try{
+      const r = await api({action:'check', task:t.id, sql:$('#sql').value});
+      tries[t.id] = (tries[t.id]||0) + 1;
+      if (r.ok){ passed[t.id] = true; store.set('passed', passed); say($('#msg'),'ok','Correcto. El botón pasó todas las pruebas, incluidas las ocultas.'); renderForm(); progress(); $('#editor h2 small').textContent = 'Nivel '+t.lvl+' · aprobado'; }
+      else say($('#msg'),'err', esc(r.why || r.error)+(tries[t.id]>=2?' Puedes pedir una pista.':''));
+    }catch(err){ say($('#msg'),'err', esc(err.message)); }
+    wait(e.target, false);
   }
   if (e.target.id === 'hint' && curTask){
     const t = curTask, n = Math.min(t.hints.length, Math.max(1, Math.floor((tries[t.id]||0)/2)));
     say($('#msg'),'info', (tries[t.id]||0) < 2 ? 'Intenta comprobar al menos dos veces antes de pedir pistas.' : t.hints.slice(0,n).map(h=>'Pista: '+esc(h)).join('<br>'));
   }
   if (e.target.id === 'conRun'){
+    wait(e.target, true);
     try{
-      const rs = db.exec($('#con').value);
-      say($('#conMsg'),'info', rs.length ? 'Listo.' : 'Listo. '+db.getRowsModified()+' fila(s) afectada(s) por la última sentencia.');
-      $('#conOut').innerHTML = rs.map(r=>table({cols:r.columns, rows:r.values})).join('<div style="height:10px"></div>');
-      renderForm(); schema();
-    }catch(err){ say($('#conMsg'),'err', esc(traducir(err.message))); $('#conOut').innerHTML=''; }
+      const d = await api({action:'console', sql:$('#con').value}); estado(d);
+      if (d.error){ say($('#conMsg'),'err', esc(d.error)); $('#conOut').innerHTML=''; }
+      else { say($('#conMsg'),'info','Listo. '+d.sets.length+' resultado(s).'); $('#conOut').innerHTML = d.sets.map(table).join('<div style="height:10px"></div>'); renderForm(); }
+    }catch(err){ say($('#conMsg'),'err', esc(err.message)); }
+    wait(e.target, false);
   }
-  if (e.target.id === 'reset'){ db.close(); db = fresh(); renderForm(); schema(); say($('#conMsg'),'ok','Base de datos reiniciada con los datos de ejemplo.'); $('#conOut').innerHTML=''; }
+  if (e.target.id === 'reset'){
+    wait(e.target, true);
+    try{ const d = await api({action:'reset'}); estado(d); renderForm(); say($('#conMsg'),'ok','Tu base se reinició con los datos de ejemplo.'); $('#conOut').innerHTML=''; }
+    catch(err){ say($('#conMsg'),'err', esc(err.message)); }
+    wait(e.target, false);
+  }
 });
 
 document.addEventListener('input', e=>{ if (e.target.id === 'sql' && curTask){ drafts[curTask.id] = e.target.value; store.set('drafts', drafts); } });
 document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.key === 'Enter'){ if (e.target.id==='sql') $('#go').click(); if (e.target.id==='con') $('#conRun').click(); } });
 
-function start(S){
-  SQL = S; db = fresh();
-  $('#loading').remove(); $('#app').hidden = false;
-  renderTabs(); renderForm(); renderEditor(); schema(); progress();
+function sinServidor(msg){
+  $('#loading').remove();
+  const s = $('#setup'); s.hidden = false;
+  s.innerHTML = '<div class="card"><h2>Esta página necesita su servidor PHP + MySQL</h2><p class="task">'+esc(msg)+'</p><ol>'+
+    '<li>Instala y abre <b>Docker Desktop</b>.</li>'+
+    '<li>Descarga el repositorio <b>BDA_Clases</b> de GitHub.</li>'+
+    '<li>En la carpeta <code>laboratorio-sql</code> ejecuta <code>docker compose up -d</code> (levanta MySQL 8.4 y PHP).</li>'+
+    '<li>Abre <code>http://localhost:8080</code>. Cada alumno recibe su propia base automáticamente.</li></ol>'+
+    '<p class="params">Instrucciones completas en el README del repositorio BDA_Clases.</p></div>';
 }
-function fallback(){
-  const s = document.createElement('script'); s.src = 'sql-asm.js';
-  s.onload = () => initSqlJs().then(start).catch(e => $('#loading').textContent = 'No se pudo cargar el motor SQL: '+e.message);
-  s.onerror = () => $('#loading').textContent = 'No se pudo cargar el motor SQL.';
-  document.body.appendChild(s);
-}
-if (typeof initSqlJs === 'function') initSqlJs({locateFile: f => f}).then(start).catch(fallback); else fallback();
+
+(async () => {
+  try{
+    const d = await api({action:'init'});
+    if (d.error) return sinServidor(d.error);
+    TAREAS = d.tareas; estado(d); $('#ver').textContent = 'MySQL ' + String(d.version).split('-')[0];
+    $('#loading').remove(); $('#app').hidden = false;
+    renderTabs(); renderForm(); renderEditor(); progress();
+  }catch(err){ sinServidor(err.message.includes('JSON') ? err.message : 'No se encontró api.php junto a esta página.'); }
+})();
 }
 </script>
 </body>
